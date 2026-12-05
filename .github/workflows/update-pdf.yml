@@ -2,6 +2,10 @@ name: Build Kurt's Notes Compiled PDF
 
 on:
   workflow_dispatch: # Manual "Run workflow" button
+  push:
+    branches: [main]
+    paths:
+      - "compile_kurts_notes.py"
   schedule:
     - cron: "0 8 * * 1" # Runs every Monday at 08:00 UTC
 
