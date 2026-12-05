@@ -242,6 +242,7 @@ def add_body_footers(
     total_pages = final_doc.page_count
     font_size = 8.0
     margin_x = 36.0
+    footer_height = 22.0
     back_label = "[ Back to TOC ]"
     back_width = fitz.get_text_length(back_label, fontname="hebo", fontsize=font_size)
 
@@ -253,12 +254,19 @@ def add_body_footers(
         # distorted by transformation matrices inside the source PDF
         page.wrap_contents()
 
+        # Expand MediaBox downward (PDF y0 is bottom) so the footer sits in
+        # a new bottom margin instead of covering source page content
+        mbox = page.mediabox
+        page.set_mediabox(
+            fitz.Rect(mbox.x0, mbox.y0 - footer_height, mbox.x1, mbox.y1)
+        )
+
         rect = page.rect
-        footer_top = rect.y1 - 20.0
+        footer_top = rect.y1 - footer_height + 2.0
         baseline_y = rect.y1 - 7.5
         center_x = (rect.x0 + rect.x1) / 2.0
 
-        bg_rect = fitz.Rect(rect.x0, footer_top, rect.x1, rect.y1)
+        bg_rect = fitz.Rect(rect.x0, rect.y1 - footer_height, rect.x1, rect.y1)
         page.draw_rect(bg_rect, color=None, fill=(1.0, 1.0, 1.0))
         page.draw_line(
             (rect.x0 + margin_x, footer_top),
