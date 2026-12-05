@@ -16,7 +16,7 @@ import os
 import re
 import time
 from datetime import datetime
-from email.utils import parsedate_to_datetime
+from email.utils import formatdate, parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -175,18 +175,16 @@ def download_pdf(
     session: cffi_requests.Session, url: str, cache_dir: Path = CACHE_DIR
 ) -> Path:
     """
-    Downloads a PDF into cache_dir and preserves the server's Last-Modified
-    timestamp on the cached file so we can determine the latest update date.
+    Downloads a PDF into cache_dir, revalidating cached copies via
+    If-Modified-Since so in-place edits at the same URL are picked up,
+    and preserves the server's Last-Modified timestamp on disk.
     """
     cache_dir.mkdir(parents=True, exist_ok=True)
     url_hash = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
     safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(urlparse(url).path).name)
     local_path = cache_dir / f"{url_hash}_{safe_name}"
 
-    if local_path.exists() and local_path.stat().st_size > 0:
-        return local_path
-
-    print(f"Downloading: {url}")
+    has_cached = local_path.exists() and local_path.stat().st_size > 0
     pdf_headers = {
         "Accept": "application/pdf,*/*;q=0.8",
         "Referer": BASE_URL,
@@ -194,12 +192,40 @@ def download_pdf(
         "Sec-Fetch-Mode": "navigate",
         "Sec-Fetch-Site": "same-origin",
     }
-    resp = session.get(url, headers=pdf_headers, timeout=60)
+    if has_cached:
+        pdf_headers["If-Modified-Since"] = formatdate(
+            local_path.stat().st_mtime, usegmt=True
+        )
+
+    try:
+        resp = session.get(url, headers=pdf_headers, timeout=60)
+    except Exception as exc:
+        if has_cached:
+            print(f"Revalidation failed for {url} ({exc}); using cached copy.")
+            return local_path
+        raise
+
+    if resp.status_code == 304 and has_cached:
+        time.sleep(0.15)
+        return local_path
+
+    if resp.status_code != 200 and has_cached:
+        print(f"HTTP {resp.status_code} revalidating {url}; using cached copy.")
+        return local_path
+
     resp.raise_for_status()
+    last_mod = resp.headers.get("Last-Modified")
+
+    # Avoid bumping mtime (and the compiled PDF date) if a server ignores
+    # If-Modified-Since and returns identical bytes without Last-Modified
+    if has_cached and not last_mod and resp.content == local_path.read_bytes():
+        time.sleep(0.15)
+        return local_path
+
+    print(f"{'Updating' if has_cached else 'Downloading'}: {url}")
     local_path.write_bytes(resp.content)
 
     # Preserve the server's Last-Modified date on the cached file
-    last_mod = resp.headers.get("Last-Modified")
     if last_mod:
         try:
             dt = parsedate_to_datetime(last_mod)
