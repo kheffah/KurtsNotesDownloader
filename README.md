@@ -8,7 +8,7 @@ No account or login required. Clicking the link saves the file directly to your 
 
 ## Always up to date
 
-You do not need to check the website for individual revisions. This file updates itself automatically whenever Dr. Schaberg adds a new guide or edits an existing one.
+You do not need to check the website for individual revisions. This file updates itself automatically whenever Dr. Schaberg adds a new guide or edits an existing one (within a week).
 
 The date in the filename (for example, `Kurts_Notes_Compiled_2026-10-19.pdf`) reflects the most recent note update, so you can tell right away if your saved copy is current. Bookmark this page and re-download whenever you want a fresh copy.
 
