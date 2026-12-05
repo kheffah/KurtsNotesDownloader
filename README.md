@@ -4,6 +4,9 @@ All of Dr. Kurt Schaberg's diagnostic pathology guides from [schaberg.faculty.uc
 
 **[Download the latest PDF](https://github.com/kheffah/KurtsNotesDownloader/releases/download/latest/Kurts_Notes_Compiled_2026-12-03.pdf)**
 
+![Total Downloads](https://img.shields.io/github/downloads/kheffah/KurtsNotesDownloader/total?label=Total%20Downloads)
+![Latest Update Downloads](https://img.shields.io/github/downloads/kheffah/KurtsNotesDownloader/latest/total?label=Latest%20Update%20Downloads)
+
 No account or login required. Clicking the link saves the file directly to your computer, tablet, or phone.
 
 ## Always up to date
