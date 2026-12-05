@@ -2,7 +2,7 @@
 
 All of Dr. Kurt Schaberg's diagnostic pathology guides from [schaberg.faculty.ucdavis.edu](https://schaberg.faculty.ucdavis.edu/), combined into one searchable PDF for residents, fellows, and attendings.
 
-**[Download the latest PDF](YOUR_EXISTING_DOWNLOAD_LINK)**
+**[Download the latest PDF](https://kheffah.github.io/KurtsNotesDownloader/)**
 
 No account or login required. Clicking the link saves the file directly to your computer, tablet, or phone.
 
